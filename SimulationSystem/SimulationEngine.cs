@@ -3,76 +3,56 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Reflection;
 
 namespace SimulationSystem
 {
     public class SimulationEngine
     {
-        public bool TryStep(AbstractModule[][] map, in int turnNumber, out int processedCount, ref int totalFuelConsumed)
+        public bool TryStep(AbstractModule[][]? map, in int turnNumber, out int processedCount, ref int totalFuelConsumed)
         {
             processedCount = 0;
             if (map == null) return false;
 
+            bool HasModules = false;
+
             for (int i = 0; i < map.Length; i++)
             {
                 if (map[i] == null) continue;
-
                 for (int j = 0; j < map[i].Length; j++)
                 {
-                    AbstractModule Module = map[i][j];
-                    if (Module != null && Module.CurrentFuel > 0)
+                    var Module = map[i][j];
+                    if (Module != null)
                     {
-                        int FuelBefore = Module.CurrentFuel;
-                        Module.Act();
-                        int FuelAfter = Module.CurrentFuel;
-
-                        totalFuelConsumed += (FuelBefore - FuelAfter);
+                        HasModules = true;
                         processedCount++;
+                        int FuelBefore = Module.GetFuel();
+                        Module.Act();
+                        totalFuelConsumed += (FuelBefore - Module.GetFuel());
                     }
                 }
             }
 
-            return processedCount > 0;
+            return HasModules;
         }
 
-        public static void ShiftMapCoords(AbstractModule[][] map, in Coord offset)
+        public static void ShiftMapCoords(AbstractModule[][]? map, in Coord offset)
         {
             if (map == null) return;
-
             for (int i = 0; i < map.Length; i++)
             {
                 if (map[i] == null) continue;
-
                 for (int j = 0; j < map[i].Length; j++)
                 {
-                    AbstractModule Module = map[i][j];
+                    var Module = map[i][j];
                     if (Module != null)
                     {
-                        var Field = typeof(AbstractModule).GetField("Position", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                        FieldInfo? Field = typeof(AbstractModule).GetField("Position", BindingFlags.NonPublic | BindingFlags.Instance);
                         if (Field != null)
                         {
-                            Coord Current = Module.CurrentPosition;
+                            Coord Current = (Coord)Field.GetValue(Module)!;
                             Field.SetValue(Module, Current + offset);
                         }
-                    }
-                }
-            }
-        }
-
-        public static void PrintMap(AbstractModule[][] map)
-        {
-            if (map == null) return;
-
-            for (int i = 0; i < map.Length; i++)
-            {
-                if (map[i] == null) continue;
-
-                for (int j = 0; j < map[i].Length; j++)
-                {
-                    AbstractModule Module = map[i][j];
-                    if (Module != null)
-                    {
-                        Console.WriteLine($"строка {i}, индекс {j} -> {Module}");
                     }
                 }
             }

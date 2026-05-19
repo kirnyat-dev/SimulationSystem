@@ -8,17 +8,13 @@ namespace SimulationSystem
 {
     public sealed class ScoutModule : AbstractModule
     {
-        public ScoutModule(Coord position, int fuel) : base(position, fuel)
-        {
-        }
+        public ScoutModule(Coord position, int fuel) : base(position, fuel) { }
 
         public override void Act()
         {
-            if (Fuel >= 1)
-            {
-                Position += new Coord(1, 0);
-                ConsumeFuel(1);
-            }
+            if (Fuel <= 0) return;
+            Position += new Coord(1, 0);
+            ConsumeFuel(1);
         }
     }
 }

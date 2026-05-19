@@ -8,17 +8,13 @@ namespace SimulationSystem
 {
     public sealed class CargoModule : AbstractModule
     {
-        public CargoModule(Coord position, int fuel) : base(position, fuel)
-        {
-        }
+        public CargoModule(Coord position, int fuel) : base(position, fuel) { }
 
         public override void Act()
         {
-            if (Fuel >= 2)
-            {
-                Position += new Coord(0, 1);
-                ConsumeFuel(2);
-            }
+            if (Fuel <= 0) return;
+            Position += new Coord(0, 1);
+            ConsumeFuel(2);
         }
     }
 }
